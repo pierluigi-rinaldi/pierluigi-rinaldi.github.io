@@ -166,6 +166,33 @@ img{
   text-transform:uppercase;
 }
 
+.visitor-map{
+  position:absolute;
+  z-index:3;
+  top:24px;
+  right:24px;
+  width:280px;
+  padding:10px;
+  background:rgba(17,18,20,.72);
+  border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(8px);
+  color:white;
+}
+
+.visitor-map-label{
+  font-size:.68rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  margin-bottom:8px;
+  opacity:.8;
+}
+
+.visitor-map img,
+.visitor-map canvas,
+.visitor-map iframe{
+  max-width:100%;
+}
+
 .quicklinks{
   display:flex;
   gap:18px;
@@ -599,6 +626,13 @@ img{
 
   .hero h1{
     font-size:3.7rem;
+  }
+
+  .visitor-map{
+    top:14px;
+    right:14px;
+    width:180px;
+    padding:8px;
   }
 
   .hero-caption{
