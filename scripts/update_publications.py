@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Refresh the first- and second-author lists in publications.html from SciX
-(formerly NASA ADS).
+"""Refresh the first- and second-author paper list in publications.html from
+SciX (formerly NASA ADS).
 
 Needs a SciX/ADS API token in the ADS_TOKEN environment variable
 (https://scixplorer.org/user/settings/token; old ADS tokens work too).
 Set ADS_API=https://api.adsabs.harvard.edu/v1/search/query to use the ADS host.
 
-Everything between <!-- PUBS:<NAME>:START ... --> and <!-- PUBS:<NAME>:END -->
-is rewritten, for NAME = FIRST and SECOND. Papers already on the page keep
-their hand-edited title; new ones get the ADS title. Add bibcodes / arXiv ids
+Everything between <!-- PUBS:START ... --> and <!-- PUBS:END --> is rewritten.
+Papers already on the page keep their hand-edited title; new ones get the ADS
+title. Add bibcodes / arXiv ids
 to EXCLUDE to keep a paper off the page.
 """
 import html
@@ -23,10 +23,7 @@ PAGE = os.path.join(os.path.dirname(__file__), "..", "publications.html")
 API = os.environ.get("ADS_API", "https://api.scixplorer.org/v1/search/query")
 ABS_URL = "https://scixplorer.org/abs/%s/abstract"
 ME = "Rinaldi, Pierluigi"
-LISTS = {
-    "FIRST": 'author:"^%s"' % ME,
-    "SECOND": 'pos(author:"%s",2)' % ME,
-}
+QUERY = '(author:"^%s" OR pos(author:"%s",2))' % (ME, ME)
 # ADS also matches other P. Rinaldis (chemistry, engineering): keep my
 # astronomy papers only, from the start of my PhD on.
 FILTER = " doctype:(article OR eprint) database:astronomy year:2020-"
@@ -40,9 +37,9 @@ EXCLUDE = set()
 ITEM_RE = re.compile(r'<a href="https://(?:ui\.adsabs\.harvard\.edu|scixplorer\.org)/abs/([^/"]+)/abstract"[^>]*>(.*?)</a>')
 
 
-def fetch(token, query):
+def fetch(token):
     params = urllib.parse.urlencode({
-        "q": query + FILTER,
+        "q": QUERY + FILTER,
         "fl": "bibcode,title,year,identifier,doctype,author",
         "sort": "date desc",
         "rows": 200,
@@ -81,11 +78,11 @@ def authors_line(authors):
     return ", ".join(names)
 
 
-def block_bounds(page, name):
-    m = re.search(r"<!-- PUBS:%s:START.*?-->\n" % name, page)
-    end = page.find("<!-- PUBS:%s:END -->" % name)
+def block_bounds(page):
+    m = re.search(r"<!-- PUBS:START.*?-->\n", page)
+    end = page.find("<!-- PUBS:END -->")
     if not m or end < 0:
-        sys.exit("PUBS:%s markers not found in publications.html" % name)
+        sys.exit("PUBS markers not found in publications.html")
     return m.end(), end
 
 
@@ -116,14 +113,12 @@ def main():
     # bibcode / arXiv bibcode currently linked -> title text on the page
     existing = {bib: title for bib, title in ITEM_RE.findall(page)}
 
-    new = page
-    for name, query in LISTS.items():
-        lines = render(fetch(token, query), existing)
-        if not lines:
-            sys.exit("SciX returned no %s-author papers; leaving the page untouched" % name.lower())
-        start, end = block_bounds(new, name)
-        new = new[:start] + "".join(lines) + new[end:]
-        print("%s author: %d papers" % (name.lower(), len(lines)))
+    lines = render(fetch(token), existing)
+    if not lines:
+        sys.exit("SciX returned no papers; leaving the page untouched")
+    start, end = block_bounds(page)
+    new = page[:start] + "".join(lines) + page[end:]
+    print("%d first- and second-author papers" % len(lines))
 
     if new != page:
         open(PAGE, "w", encoding="utf-8").write(new)
