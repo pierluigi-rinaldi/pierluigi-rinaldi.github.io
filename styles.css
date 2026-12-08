@@ -648,3 +648,8 @@ img{
   }
 }
 .visitor-tracker{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+
+.hero-name{display:flex;align-items:center;gap:clamp(18px,2.5vw,34px);margin-top:22px}
+.hero-name h1{margin-top:0}
+.hero-avatar{width:clamp(110px,11vw,170px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;flex-shrink:0;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+@media (max-width:640px){.hero-avatar{width:84px}}
