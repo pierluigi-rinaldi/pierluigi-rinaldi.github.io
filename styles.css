@@ -653,3 +653,7 @@ img{
 .hero-name h1{margin-top:0}
 .hero-avatar{width:clamp(110px,11vw,170px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;flex-shrink:0;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 @media (max-width:640px){.hero-avatar{width:84px}}
+
+/* keep the name and the intro together */
+.hero-copy{justify-content:center}
+.hero-intro{margin-top:40px}
