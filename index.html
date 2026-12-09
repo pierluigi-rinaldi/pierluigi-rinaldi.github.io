@@ -46,8 +46,17 @@
   </div>
   <div class="hero-image">
     <img src="public/main-image.jpg" alt="Hubble eXtreme Deep Field">
-    <!-- Visitor counter (MapMyVisitors): hidden from the page, still counts visits. Stats at stats.html -->
-    <div class="visitor-tracker" aria-hidden="true"><script type="text/javascript" id="mapmyvisitors" src="https://mapmyvisitors.com/map.js?d=eDd8wHqGrNbxsnMvyfmaIJMFmV_-rfQ26dxN7o3uwSU&cl=ffffff&w=a&t=n&co=111214&cmo=9d2f2f&cmn=f4f3ef"></script></div>
+    <!-- Visitor counter (MapMyVisitors): hidden, still counts visits. Skipped in browsers that opened stats.html (owner opt-out). -->
+    <div class="visitor-tracker" id="visitor-tracker" aria-hidden="true"></div>
+    <script>
+    (function(){
+      try { if (localStorage.getItem("stats-optout") === "1") return; } catch (e) {}
+      var s = document.createElement("script");
+      s.id = "mapmyvisitors";
+      s.src = "https://mapmyvisitors.com/map.js?d=eDd8wHqGrNbxsnMvyfmaIJMFmV_-rfQ26dxN7o3uwSU&cl=ffffff&w=a&t=n&co=111214&cmo=9d2f2f&cmn=f4f3ef";
+      document.getElementById("visitor-tracker").appendChild(s);
+    })();
+    </script>
     <div class="hero-caption"><span>Hubble eXtreme Deep Field</span><span>NASA / ESA / HUDF09</span></div>
   </div>
 </section>
